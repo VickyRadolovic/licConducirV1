@@ -20,6 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.MockitoAnnotations;
 
+import com.metodosagiles.licencias_conducir.exception.DuplicateDocumentException;
 import com.metodosagiles.licencias_conducir.model.Titular;
 import com.metodosagiles.licencias_conducir.repository.TitularRepository;
 
@@ -158,13 +159,13 @@ class TitularServiceImplTest {
                 "12345678"
         )).thenReturn(Optional.of(new Titular()));
 
-        Exception exception = assertThrows(
-                IllegalArgumentException.class,
+        DuplicateDocumentException exception = assertThrows(
+                DuplicateDocumentException.class,
                 () -> titularService.saveTitular(titular)
         );
 
         assertEquals(
-                "Titular with the given document type and number already exists.",
+                "Documento duplicado: el titular ya existe con el tipo y número de documento proporcionados.",
                 exception.getMessage()
         );
 

@@ -1,11 +1,13 @@
 package com.metodosagiles.licencias_conducir.services;
 
-import com.metodosagiles.licencias_conducir.model.Titular;
-import com.metodosagiles.licencias_conducir.repository.TitularRepository;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.time.Period;
+
+import org.springframework.stereotype.Service;
+
+import com.metodosagiles.licencias_conducir.exception.DuplicateDocumentException;
+import com.metodosagiles.licencias_conducir.model.Titular;
+import com.metodosagiles.licencias_conducir.repository.TitularRepository;
 
 @Service
 public class TitularServiceImpl implements ITitularService {
@@ -22,7 +24,7 @@ public class TitularServiceImpl implements ITitularService {
             throw new IllegalArgumentException("Titular must be at least 17 years old.");
         }
         if (existsByTipoDocumentoAndNumeroDocumento(titular.getTipoDocumento(), titular.getNumeroDocumento())) {
-            throw new IllegalArgumentException("Titular with the given document type and number already exists.");
+            throw new DuplicateDocumentException("Documento duplicado: el titular ya existe con el tipo y número de documento proporcionados.");
         }
         return titularRepository.save(titular);
     }

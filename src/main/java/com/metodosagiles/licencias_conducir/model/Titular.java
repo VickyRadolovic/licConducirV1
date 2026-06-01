@@ -1,10 +1,23 @@
 package com.metodosagiles.licencias_conducir.model;
 
-import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Set;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
 @Entity
+@Table(name = "titular", uniqueConstraints = @UniqueConstraint(columnNames = {"tipoDocumento", "numeroDocumento"}))
 public class Titular {
 
     @Id
@@ -20,6 +33,8 @@ public class Titular {
     private String grupoSanguineo;
     private String factorRh;
     private boolean donanteOrganos;
+    private String adminUser;
+    private java.time.LocalDateTime transactionDate;
 
     @ElementCollection(targetClass = String.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "titular_clase_solicitada", joinColumns = @JoinColumn(name = "titular_id"))
@@ -107,6 +122,22 @@ public class Titular {
 
     public void setDonanteOrganos(boolean donanteOrganos) {
         this.donanteOrganos = donanteOrganos;
+    }
+
+    public String getAdminUser() {
+        return adminUser;
+    }
+
+    public void setAdminUser(String adminUser) {
+        this.adminUser = adminUser;
+    }
+
+    public LocalDateTime getTransactionDate() {
+        return transactionDate;
+    }
+
+    public void setTransactionDate(LocalDateTime transactionDate) {
+        this.transactionDate = transactionDate;
     }
 
     public Set<String> getClasesSolicitadas() {
