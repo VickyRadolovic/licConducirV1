@@ -15,7 +15,7 @@ function App() {
           <TopBar />
           <main className="app-main">
             <Routes>
-              <Route path="/" element={<Navigate to="/alta-titular" replace />} />
+              <Route path="/" />
               <Route path="/alta-titular" element={<AltaTitular />} />
               {/* <Route path="/inicio" element={<Inicio />} /> */}
               {/* <Route path="/emitir-licencia" element={<EmitirLicencia />} /> */}

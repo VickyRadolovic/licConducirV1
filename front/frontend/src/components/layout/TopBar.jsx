@@ -15,7 +15,6 @@ export const TopBar = () => {
       </div>
 
       <div className="topbar-actions">
-        <span className="topbar-notification">🔔</span>
         <div className="topbar-profile">
           <div className="topbar-profile-info">
             <div className="topbar-profile-name">Usuario Administrativo</div>
