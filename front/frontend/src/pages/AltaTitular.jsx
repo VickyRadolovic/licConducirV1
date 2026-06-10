@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Input, Select, Card, Button } from "../components/ui";
-import { guardarTitular } from "../services/titularService";
+import { guardarTitular } from "../services/AltaTitular.js";
+import { toast, ToastContainer } from "react-toastify"; 
+import "react-toastify/dist/ReactToastify.css";
 import "./AltaTitular.css";
 
 export const AltaTitular = () => {
@@ -24,17 +26,25 @@ export const AltaTitular = () => {
 
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData.entries());
-    data.donanteOrganos = data.donanteOrganos === "true";
+    
+    data.donanteOrganos = data.donanteOrganos === 'true';
 
     try {
-      // ⬇️ Usamos la función separada
-      await guardarTitular(data);
 
-      alert("✅ Titular dado de alta exitosamente.");
+      const result = await guardarTitular(data);
+
+      toast.success(result.message, {
+        position: "bottom-right",
+        autoClose: 3000,
+      });
+      
       e.target.reset();
-      setClaseSelect("A");
+      setClaseSelect('A');
     } catch (error) {
-      alert("❌ Error: " + error.message);
+      toast.error(error.message, {
+        position: "bottom-right",
+        autoClose: 5000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -43,6 +53,7 @@ export const AltaTitular = () => {
   return (
     <div className="alta-titular-page">
       {/* Header Page */}
+      <ToastContainer />
       <div className="alta-header">
         <div>
           <h1 className="alta-title">Alta de Titular</h1>
@@ -58,7 +69,7 @@ export const AltaTitular = () => {
       <form className="alta-grid" onSubmit={handleSubmit}>
         {/* Left Column (Forms) */}
         <div>
-          <Card title="👤 Datos Personales" style={{ marginBottom: "2rem" }}>
+          <Card title="Datos Personales" >
             <div className="form-grid-2">
               <Select
                 label="TIPO DE DOCUMENTO *"

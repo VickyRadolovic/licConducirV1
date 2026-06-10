@@ -1,38 +1,53 @@
 /**
  * Envía los datos del nuevo titular al backend.
  * @param {Object} data - Datos del formulario.
- * @returns {Promise<Object>} La respuesta del servidor en formato JSON.
+ * @param {string} [adminUser] - (Opcional) Usuario administrativo que realiza el trámite.
+ * @returns {Promise<Object>} Un objeto que contiene el mensaje de éxito y la data (transactionDate, adminUser).
  */
-export const guardarTitular = async (data) => {
+export const guardarTitular = async (data, adminUser = null) => {
   try {
+    // Preparamos los headers base
+    const headers = {
+      'Content-Type': 'application/json'
+    };
+
+    // Si le pasamos un usuario logueado, agregamos el header opcional
+    if (adminUser) {
+      headers['X-Admin-User'] = adminUser;
+    }
+
     const response = await fetch('http://localhost:8080/api/titulares', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: headers,
       body: JSON.stringify(data)
     });
 
-    // 1. Manejo de errores HTTP (ej: 400 Bad Request, 500 Internal Server Error)
+    // Parseamos la respuesta (sea ApiErrorResponse o TitularResponse)
+    const responseData = await response.json().catch(() => null);
+
     if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      const errorMessage = errorData?.message || `Error del servidor (HTTP ${response.status})`;
+      // Manejo específico del 409 CONFLICT (Documento Duplicado)
+      if (response.status === 409 && responseData?.errorCode === 'DOCUMENT_DUPLICATE') {
+        throw new Error('Ya existe un titular registrado con este número de documento.');
+      }
+
+      // Fallback para otros errores del backend (ej. 400 Bad Request por validaciones)
+      const errorMessage = responseData?.message || 'Error al procesar la solicitud en el servidor.';
       throw new Error(errorMessage);
     }
 
-    // 2. Si todo sale bien, devolvemos la data
-    return await response.json().catch(() => ({}));
+    // Si llegamos aquí, fue un Success (201)
+    // El backend devuelve TitularResponse (con adminUser y transactionDate)
+    return {
+      message: 'Titular dado de alta exitosamente.',
+      data: responseData 
+    };
 
   } catch (error) {
-    // 3. Manejo de errores de red (ej: Servidor apagado, CORS bloqueado)
-    // Si el error ya fue lanzado por nosotros (arriba), conservamos su mensaje.
-    // Si es un error nativo de fetch (TypeError), damos un mensaje más amigable.
-    const isNetworkError = error.name === 'TypeError';
-    const finalMessage = isNetworkError 
-      ? 'No se pudo establecer conexión con el servidor. Verifique que el backend esté en ejecución.' 
-      : error.message;
-
-    // Relanzamos el error para que el catch del componente JSX (AltaTitular) lo atrape y lo muestre en el Toast
-    throw new Error(finalMessage);
+    if (error.message !== 'Failed to fetch' && !error.message.includes('NetworkError')) {
+      throw error;
+    }
+    
+    throw new Error('Error de red: No se pudo conectar con el servidor.');
   }
 };
