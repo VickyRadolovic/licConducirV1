@@ -1,14 +1,38 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { 
+  Home, 
+  FileText, 
+  UserPlus, 
+  ClipboardList, 
+  Settings, 
+  HelpCircle, 
+  LogOut 
+} from 'lucide-react';
 import './Sidebar.css';
 
 export const Sidebar = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // Definimos todos los ítems de menú
   const menuItems = [
-    { label: 'Inicio', icon: '🏠', path: '/inicio' },
-    { label: 'Emitir Licencia', icon: '📄', path: '/emitir-licencia' },
-    { label: 'Alta Titular', icon: '👤+', path: '/alta-titular' },
-    { label: 'Licencias Vigentes', icon: '📋', path: '/licencias-vigentes' },
+    { label: 'Inicio', icon: <Home size={18} />, path: '/inicio', roles: ['ADMIN', 'OPERADOR'] },
+    { label: 'Emitir Licencia', icon: <FileText size={18} />, path: '/emitir-licencia', roles: ['ADMIN', 'OPERADOR'] },
+    { label: 'Alta Titular', icon: <UserPlus size={18} />, path: '/alta-titular', roles: ['ADMIN'] },
+    { label: 'Licencias Vigentes', icon: <ClipboardList size={18} />, path: '/licencias-vigentes', roles: ['ADMIN'] },
   ];
+
+  // Filtramos los ítems del menú según el rol del usuario logueado
+  const filteredMenuItems = menuItems.filter(item => 
+    !item.roles || (user && item.roles.includes(user.rol))
+  );
+
+  const handleLogoutClick = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <aside className="sidebar">
@@ -19,13 +43,13 @@ export const Sidebar = () => {
       
       <nav className="sidebar-nav">
         <ul className="sidebar-list">
-          {menuItems.map((item, index) => (
+          {filteredMenuItems.map((item, index) => (
             <li key={index}>
               <NavLink 
                 to={item.path} 
                 className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}
               >
-                <span>{item.icon}</span>
+                <span className="sidebar-link-icon">{item.icon}</span>
                 <span>{item.label}</span>
               </NavLink>
             </li>
@@ -35,11 +59,24 @@ export const Sidebar = () => {
 
       <div className="sidebar-footer">
         <ul className="sidebar-footer-list">
-          <li className="sidebar-footer-item">⚙️ Configuración</li>
-          <li className="sidebar-footer-item">❓ Ayuda</li>
-          <li className="sidebar-footer-item sidebar-footer-logout">Cerrar Sesión</li>
+          <li className="sidebar-footer-item">
+            <Settings size={16} />
+            <span>Configuración</span>
+          </li>
+          <li className="sidebar-footer-item">
+            <HelpCircle size={16} />
+            <span>Ayuda</span>
+          </li>
+          <li 
+            className="sidebar-footer-item sidebar-footer-logout"
+            onClick={handleLogoutClick}
+          >
+            <LogOut size={16} />
+            <span>Cerrar Sesión</span>
+          </li>
         </ul>
       </div>
     </aside>
   );
 };
+

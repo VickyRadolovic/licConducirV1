@@ -80,6 +80,9 @@
 .sidebar-footer-item {
   cursor: pointer;
   transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .sidebar-footer-item:hover {
@@ -88,7 +91,19 @@
 
 .sidebar-footer-logout {
   margin-top: 1rem;
+  color: #FDA4AF;
 }
+
+.sidebar-footer-logout:hover {
+  color: #F43F5E;
+}
+
+.sidebar-link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 
 @media (max-width: 900px) {
   .sidebar {

@@ -1,24 +1,17 @@
 import React, { useState } from "react";
 import { Input, Select, Card, Button } from "../components/ui";
 import { guardarTitular } from "../services/AltaTitular.js";
+import { useAuth } from "../context/AuthContext";
 import { toast, ToastContainer } from "react-toastify"; 
+import { User, Briefcase, Info, Check } from "lucide-react";
 import "react-toastify/dist/ReactToastify.css";
 import "./AltaTitular.css";
 
 export const AltaTitular = () => {
-  const [claseSelect, setClaseSelect] = useState("A");
   const [isLoading, setIsLoading] = useState(false);
 
-  const clases = [
-    { id: "A", label: "MOTOS" },
-    { id: "B", label: "AUTOS" },
-    { id: "C", label: "CAMIONES" },
-    { id: "D", label: "SERVICIO" },
-    { id: "E", label: "MAQUIN." },
-    { id: "F", label: "ADAPT." },
-    { id: "G", label: "TRACT." },
-  ];
-
+  
+  const { user } = useAuth();
   
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,7 +24,7 @@ export const AltaTitular = () => {
 
     try {
 
-      const result = await guardarTitular(data);
+      const result = await guardarTitular(data, user?.username);
 
       toast.success(result.message, {
         position: "bottom-right",
@@ -39,7 +32,6 @@ export const AltaTitular = () => {
       });
       
       e.target.reset();
-      setClaseSelect('A');
     } catch (error) {
       toast.error(error.message, {
         position: "bottom-right",
@@ -69,12 +61,19 @@ export const AltaTitular = () => {
       <form className="alta-grid" onSubmit={handleSubmit}>
         {/* Left Column (Forms) */}
         <div>
-          <Card title="Datos Personales" >
+          <Card 
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <User size={18} />
+                <span>Datos Personales</span>
+              </div>
+            }
+          >
             <div className="form-grid-2">
               <Select
                 label="TIPO DE DOCUMENTO *"
-                id="tipoDoc"
-                name="tipoDoc"
+                id="tipoDocumento"
+                name="tipoDocumento"
                 options={[
                   {
                     value: "DNI",
@@ -84,8 +83,8 @@ export const AltaTitular = () => {
               />
               <Input
                 label="NÚMERO DE DOCUMENTO *"
-                id="numDoc"
-                name="documento"
+                id="numeroDocumento"
+                name="numeroDocumento"
                 placeholder="Ej: 35.123.456"
               />
               <Input
@@ -102,20 +101,27 @@ export const AltaTitular = () => {
               />
               <Input
                 label="FECHA DE NACIMIENTO *"
-                id="fechaNac"
+                id="fechaNacimiento"
                 name="fechaNacimiento"
                 type="date"
               />
               <Input
                 label="DOMICILIO ACTUAL *"
-                id="domicilio"
-                name="domicilio"
+                id="direccion"
+                name="direccion"
                 placeholder="Calle, Número, Localidad"
               />
             </div>
           </Card>
 
-          <Card title="💼 Información Médica y Trámite">
+          <Card 
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Briefcase size={18} />
+                <span>Información Médica y Trámite</span>
+              </div>
+            }
+          >
             <div className="form-grid-3">
               <Select
                 label="GRUPO SANGUÍNEO *"
@@ -156,23 +162,6 @@ export const AltaTitular = () => {
                 </div>
               </div>
             </div>
-
-            <label className="clase-licencia-label">
-              CLASE DE LICENCIA SOLICITADA *
-            </label>
-            <input type="hidden" name="claseLicencia" value={claseSelect} />
-            <div className="clase-licencia-grid">
-              {clases.map((clase) => (
-                <div
-                  key={clase.id}
-                  onClick={() => setClaseSelect(clase.id)}
-                  className={`clase-card ${claseSelect === clase.id ? "selected" : ""}`}
-                >
-                  <div className="clase-card-id">{clase.id}</div>
-                  <div className="clase-card-label">{clase.label}</div>
-                </div>
-              ))}
-            </div>
           </Card>
 
           <div className="form-footer">
@@ -211,16 +200,26 @@ export const AltaTitular = () => {
         <div>
           <div className="info-panel">
             <h3 className="info-panel-title">
-              <span>ℹ️</span> Validación de Identidad
+              <Info size={18} />
+              <span>Validación de Identidad</span>
             </h3>
             <p className="info-panel-text">
               Asegúrese de que los datos coincidan exactamente con el documento
               físico presentado por el ciudadano.
             </p>
             <ul className="info-panel-list">
-              <li>✅ Verificar vigencia del DNI.</li>
-              <li>✅ Validar domicilio en el sistema.</li>
-              <li>✅ Confirmar grupo sanguíneo.</li>
+              <li>
+                <Check size={14} style={{ color: '#F97316' }} />
+                <span>Verificar vigencia del DNI.</span>
+              </li>
+              <li>
+                <Check size={14} style={{ color: '#F97316' }} />
+                <span>Validar domicilio en el sistema.</span>
+              </li>
+              <li>
+                <Check size={14} style={{ color: '#F97316' }} />
+                <span>Confirmar grupo sanguíneo.</span>
+              </li>
             </ul>
           </div>
         </div>
