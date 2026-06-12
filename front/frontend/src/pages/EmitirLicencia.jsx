@@ -4,7 +4,8 @@ import { useLicenseForm } from '../hooks/useLicenseForm';
 import { emitirLicencia } from '../services/EmitirLicencia';
 import { useAuth } from '../context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
-import { User, Shield, AlertCircle, Info, Check, Search, FileText, FlaskConical } from 'lucide-react';
+import { User, Shield, AlertCircle, Info, Check, Search, FileText, FlaskConical, CalendarDays } from 'lucide-react';
+import { CalculoVigencia } from '../components/CalculoVigencia';
 import 'react-toastify/dist/ReactToastify.css';
 import './EmitirLicencia.css';
 
@@ -316,6 +317,18 @@ export const EmitirLicencia = () => {
                 profesionales (C, D o E).
               </p>
             )}
+          </Card>
+
+          {/* Cálculo de Vigencia */}
+          <Card
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <CalendarDays size={18} />
+                <span>Vigencia de la Licencia</span>
+              </div>
+            }
+          >
+            <CalculoVigencia fechaNacimiento={titular?.fechaNacimiento ?? null} />
           </Card>
 
           {/* Observaciones Médicas */}
