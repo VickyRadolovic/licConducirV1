@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { AltaTitular } from './pages/AltaTitular';
+import { EmitirLicencia } from './pages/EmitirLicencia';
 import { Login } from './pages/Login';
 import { NoAutorizado } from './pages/NoAutorizado';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -49,7 +50,7 @@ function AppContent() {
 
         {/* Rutas placeholder para simular que hay más secciones */}
         <Route path="/inicio" element={<div style={{ padding: '2rem' }}><h1>Inicio</h1><p>Bienvenido al sistema de licencias.</p></div>} />
-        <Route path="/emitir-licencia" element={<div style={{ padding: '2rem' }}><h1>Emitir Licencia</h1><p>Módulo de emisión de licencias.</p></div>} />
+        <Route path="/emitir-licencia" element={<EmitirLicencia />} />
         <Route path="/licencias-vigentes" element={<div style={{ padding: '2rem' }}><h1>Licencias Vigentes</h1><p>Módulo de consulta de licencias.</p></div>} />
       </Route>
     </Routes>
