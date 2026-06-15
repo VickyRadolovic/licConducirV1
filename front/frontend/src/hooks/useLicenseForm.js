@@ -25,7 +25,12 @@ export function useLicenseForm() {
       const result = await buscarTitularPorDni(dni);
       setTitular(result);
       const categorias = await obtenerCategoriasHabilitadas(result.numeroDocumento, result.tipoDocumento);
-      setCategoriasHabilitadas(new Set(categorias));
+      const categoriasSet = new Set(categorias);
+      if (categoriasSet.has('A') || categoriasSet.has('B')) {
+        categoriasSet.add('F');
+        categoriasSet.add('G');
+      }
+      setCategoriasHabilitadas(categoriasSet);
     } catch (err) {
       setBusquedaError(err.message);
     } finally {
