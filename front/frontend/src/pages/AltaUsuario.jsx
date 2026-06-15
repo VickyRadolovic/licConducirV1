@@ -141,11 +141,7 @@ export const AltaUsuario = () => {
               </li>
               <li>
                 <Check size={14} style={{ color: '#F97316' }} />
-                <span><strong>Inspector:</strong> Visualización de licencias emitidas y auditorías de impresión.</span>
-              </li>
-              <li>
-                <Check size={14} style={{ color: '#F97316' }} />
-                <span><strong>Ciudadano:</strong> Acceso a consultas personales y comprobantes.</span>
+                <span><strong>Operador:</strong> Emisión de licencias y gestión de titulares.</span>
               </li>
             </ul>
           </div>
@@ -225,8 +221,7 @@ export const AltaUsuario = () => {
                 error={errors.rol}
                 options={[
                   { value: "ADMIN", label: "Administrador" },
-                  { value: "INSPECTOR", label: "Inspector" },
-                  { value: "CIUDADANO", label: "Ciudadano" },
+                  { value: "OPERADOR", label: "Operador" },
                 ]}
               />
               <Input

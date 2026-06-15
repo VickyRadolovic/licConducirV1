@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { AltaTitular } from './pages/AltaTitular';
+import { AltaUsuario } from './pages/AltaUsuario';
 import { EmitirLicencia } from './pages/EmitirLicencia';
 import { Login } from './pages/Login';
 import { NoAutorizado } from './pages/NoAutorizado';
@@ -46,6 +47,11 @@ function AppContent() {
         <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'INSPECTOR']} />}>
           <Route path="/alta-titular" element={<AltaTitular />} />
           <Route path="/emitir-licencia" element={<EmitirLicencia />} />
+        </Route>
+
+        {/* Solo administradores pueden dar de alta usuarios */}
+        <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+          <Route path="/alta-usuario" element={<AltaUsuario />} />
         </Route>
 
         <Route path="/licencias-vigentes" element={<div style={{ padding: '2rem' }}><h1>Licencias Vigentes</h1><p>Módulo de consulta de licencias.</p></div>} />
