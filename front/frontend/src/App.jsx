@@ -10,7 +10,6 @@ import { NoAutorizado } from './pages/NoAutorizado';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import './App.css';
 
-// Layout del Dashboard privado con Sidebar y TopBar
 const DashboardLayout = () => {
   const { user } = useAuth();
 
@@ -39,18 +38,16 @@ function AppContent() {
 
       {/* Rutas Privadas */}
       <Route element={<DashboardLayout />}>
-        {/* Ruta raíz redirige a alta-titular */}
-        <Route path="/" /*element={<Navigate to="/alta-titular" replace />} */ />
+        <Route path="/" element={<div style={{ padding: '2rem' }}><h1>Inicio</h1><p>Bienvenido al sistema de licencias.</p></div>} />
+        <Route path="/inicio" element={<div style={{ padding: '2rem' }}><h1>Inicio</h1><p>Bienvenido al sistema de licencias.</p></div>} />
         <Route path="/no-autorizado" element={<NoAutorizado />} />
 
-        {/* Solo administradores pueden dar de alta titulares */}
-        <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+        {/* Administradores e inspectores pueden dar de alta titulares y emitir licencias */}
+        <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'INSPECTOR']} />}>
           <Route path="/alta-titular" element={<AltaTitular />} />
+          <Route path="/emitir-licencia" element={<EmitirLicencia />} />
         </Route>
 
-        {/* Rutas placeholder para simular que hay más secciones */}
-        <Route path="/inicio" element={<div style={{ padding: '2rem' }}><h1>Inicio</h1><p>Bienvenido al sistema de licencias.</p></div>} />
-        <Route path="/emitir-licencia" element={<EmitirLicencia />} />
         <Route path="/licencias-vigentes" element={<div style={{ padding: '2rem' }}><h1>Licencias Vigentes</h1><p>Módulo de consulta de licencias.</p></div>} />
       </Route>
     </Routes>
@@ -68,4 +65,3 @@ function App() {
 }
 
 export default App;
-

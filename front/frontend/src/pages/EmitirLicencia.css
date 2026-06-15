@@ -91,10 +91,12 @@
 
 /* Layout */
 .emitir-grid {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 2rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.emitir-grid > div + div {
+  margin-top: 2rem;
 }
 
 /* Búsqueda */
@@ -179,8 +181,8 @@
 .clase-card {
   border: 1px solid #E2E8F0;
   border-radius: 8px;
-  padding: 1rem;
-  width: 80px;
+  padding: 0.75rem 0;
+  width: 60px;
   text-align: center;
   cursor: pointer;
   background-color: white;
@@ -215,17 +217,37 @@
   color: #0F172A;
 }
 
-.clase-card-label {
-  font-size: 0.6rem;
-  color: #64748B;
-  margin-top: 0.25rem;
-  line-height: 1.3;
-}
-
 .clase-card-bloq {
   font-size: 0.65rem;
   color: #94A3B8;
   margin-top: 0.2rem;
+}
+
+.clases-seleccionadas-lista {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.clases-seleccionadas-lista li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.clase-lista-letra {
+  font-weight: 700;
+  color: #F97316;
+  min-width: 1rem;
+}
+
+.clase-lista-desc {
+  color: #475569;
 }
 
 /* Alertas de clases */
@@ -408,12 +430,6 @@
 }
 
 /* Responsividad */
-@media (max-width: 1100px) {
-  .emitir-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 768px) {
   .busqueda-row {
     flex-direction: column;

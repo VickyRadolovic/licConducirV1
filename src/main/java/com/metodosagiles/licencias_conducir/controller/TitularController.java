@@ -54,4 +54,19 @@ public class TitularController {
         titular.setClasesSolicitadas(request.getClasesSolicitadas());
         return titular;
     }
+<<<<<<< Updated upstream
+=======
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'INSPECTOR')")
+    public ResponseEntity<?> buscarTitular(
+            @RequestParam String numeroDocumento,
+            @RequestParam String tipoDocumento) {
+        try {
+            return ResponseEntity.ok(titularService.findByTipoDocumentoAndNumeroDocumento(tipoDocumento, numeroDocumento));
+        } catch (EntityNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+    }
+>>>>>>> Stashed changes
 }

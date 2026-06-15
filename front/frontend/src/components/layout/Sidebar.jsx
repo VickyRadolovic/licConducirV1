@@ -19,8 +19,8 @@ export const Sidebar = () => {
   // Definimos todos los ítems de menú
   const menuItems = [
     { label: 'Inicio', icon: <Home size={18} />, path: '/inicio', roles: ['ADMIN', 'OPERADOR'] },
-    { label: 'Emitir Licencia', icon: <FileText size={18} />, path: '/emitir-licencia', roles: ['ADMIN', 'OPERADOR'] },
     { label: 'Alta Titular', icon: <UserPlus size={18} />, path: '/alta-titular', roles: ['ADMIN'] },
+    { label: 'Emitir Licencia', icon: <FileText size={18} />, path: '/emitir-licencia', roles: ['ADMIN', 'OPERADOR'] },
     { label: 'Licencias Vigentes', icon: <ClipboardList size={18} />, path: '/licencias-vigentes', roles: ['ADMIN'] },
   ];
 

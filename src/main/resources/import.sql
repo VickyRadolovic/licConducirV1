@@ -1,0 +1,1 @@
+-- Precios de licencias inicializados via LicenciaPrecioDataInitializer

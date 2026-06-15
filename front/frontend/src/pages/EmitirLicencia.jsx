@@ -4,87 +4,26 @@ import { useLicenseForm } from '../hooks/useLicenseForm';
 import { emitirLicencia } from '../services/EmitirLicencia';
 import { useAuth } from '../context/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
-import { User, Shield, AlertCircle, Info, Check, Search, FileText, FlaskConical, CalendarDays } from 'lucide-react';
+import { User, Shield, Info, Check, Search, FileText, CalendarDays, Printer } from 'lucide-react';
 import { CalculoVigencia } from '../components/CalculoVigencia';
 import 'react-toastify/dist/ReactToastify.css';
 import './EmitirLicencia.css';
 
-const EJEMPLOS_PRUEBA = [
-  {
-    label: 'Lucas R. — 25 años, tiene B',
-    descripcion: '✅ Puede pedir C, D, E (advertencia antigüedad)',
-    color: '#059669',
-    data: {
-      id: 1, tipoDocumento: 'DNI', numeroDocumento: '35100001',
-      apellido: 'Rodriguez', nombre: 'Lucas',
-      fechaNacimiento: '2001-01-15', direccion: 'Av. Corrientes 1234, CABA',
-      grupoSanguineo: 'A', factorRh: 'pos', donanteOrganos: true,
-      clasesSolicitadas: ['B'],
-    },
-  },
-  {
-    label: 'Ana G. — 25 años, sin clases',
-    descripcion: '✅ Puede pedir A, B, F, G',
-    color: '#059669',
-    data: {
-      id: 2, tipoDocumento: 'DNI', numeroDocumento: '35100002',
-      apellido: 'Gonzalez', nombre: 'Ana',
-      fechaNacimiento: '2001-03-20', direccion: 'San Martín 456, Rosario',
-      grupoSanguineo: 'O', factorRh: 'neg', donanteOrganos: false,
-      clasesSolicitadas: [],
-    },
-  },
-  {
-    label: 'Mateo D. — 19 años',
-    descripcion: '❌ Menor de 21 → error en C, D, E',
-    color: '#DC2626',
-    data: {
-      id: 3, tipoDocumento: 'DNI', numeroDocumento: '35100003',
-      apellido: 'Diaz', nombre: 'Mateo',
-      fechaNacimiento: '2007-05-10', direccion: 'Belgrano 789, Córdoba',
-      grupoSanguineo: 'B', factorRh: 'pos', donanteOrganos: false,
-      clasesSolicitadas: [],
-    },
-  },
-  {
-    label: 'Roberto F. — 67 años, tiene B',
-    descripcion: '❌ Mayor de 65 → error en C, D, E',
-    color: '#DC2626',
-    data: {
-      id: 4, tipoDocumento: 'DNI', numeroDocumento: '35100004',
-      apellido: 'Fernandez', nombre: 'Roberto',
-      fechaNacimiento: '1958-11-20', direccion: 'Las Heras 321, Mendoza',
-      grupoSanguineo: 'AB', factorRh: 'pos', donanteOrganos: true,
-      clasesSolicitadas: ['B'],
-    },
-  },
-  {
-    label: 'Sofía T. — 30 años, sin B',
-    descripcion: '❌ No tiene clase B → error en C, D, E',
-    color: '#DC2626',
-    data: {
-      id: 5, tipoDocumento: 'DNI', numeroDocumento: '35100005',
-      apellido: 'Torres', nombre: 'Sofia',
-      fechaNacimiento: '1995-08-05', direccion: 'Rivadavia 654, La Plata',
-      grupoSanguineo: 'O', factorRh: 'pos', donanteOrganos: false,
-      clasesSolicitadas: ['A'],
-    },
-  },
-];
-
 const CLASES = [
-  { id: 'A', label: 'Ciclomotores' },
-  { id: 'B', label: 'Automóviles' },
-  { id: 'C', label: 'Camiones' },
-  { id: 'D', label: 'Serv. Público' },
-  { id: 'E', label: 'Maquinaria' },
-  { id: 'F', label: 'Motocicletas' },
-  { id: 'G', label: 'Tractores' },
+  { id: 'A', label: 'Ciclomotores, motocicletas y triciclos motorizados' },
+  { id: 'B', label: 'Automóviles y camionetas con acoplado' },
+  { id: 'C', label: 'Camiones sin acoplado y los comprendidos en la clase B.' },
+  { id: 'D', label: 'Servicio de transporte de pasajeros, emergencia, seguridad y los comprendidos en la clase B o C.' },
+  { id: 'E', label: 'Camiones articulados o con acoplado, maquinaria especial no agrícola y los comprendidos en la clase B y C' },
+  { id: 'F', label: 'Automotores especialmente adaptados para discapacitados' },
+  { id: 'G', label: 'Tractores agrícolas y maquinaria especial agrícola.' },
 ];
 
 export const EmitirLicencia = () => {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [emittedData, setEmittedData] = useState(null);
 
   const {
     dniSearch,
@@ -93,12 +32,11 @@ export const EmitirLicencia = () => {
     busquedaLoading,
     busquedaError,
     buscarTitular,
-    cargarTitularManual,
+    categoriasHabilitadas,
     clasesSeleccionadas,
     toggleClase,
     esBloqueada,
-    claseErrors,
-    claseWarnings,
+    hayProfesional,
     observaciones,
     setObservaciones,
     puedeEmitir,
@@ -118,20 +56,17 @@ export const EmitirLicencia = () => {
 
     setIsSubmitting(true);
     try {
-      await emitirLicencia(
-        {
-          titularId: titular.id,
-          clases: Array.from(clasesSeleccionadas),
-          observaciones,
-        },
-        user?.username
-      );
-
-      toast.success('Licencia emitida exitosamente.', {
-        position: 'bottom-right',
-        autoClose: 3000,
+      const result = await emitirLicencia({
+        nombre: titular.nombre,
+        apellido: titular.apellido,
+        numeroDocumento: titular.numeroDocumento,
+        tipoDocumento: titular.tipoDocumento,
+        categoria: Array.from(clasesSeleccionadas),
+        observaciones: observaciones.trim() ? [observaciones.trim()] : [],
       });
-      reset();
+
+      setEmittedData(result);
+      setShowSuccessModal(true);
     } catch (err) {
       toast.error(err.message, {
         position: 'bottom-right',
@@ -142,34 +77,9 @@ export const EmitirLicencia = () => {
     }
   };
 
-  const allErrors = Object.entries(claseErrors);
-  const allWarnings = Object.entries(claseWarnings);
-  const hayProfesional = ['C', 'D', 'E'].some((c) => clasesSeleccionadas.has(c));
-
   return (
     <div className="emitir-licencia-page">
       <ToastContainer />
-
-      <div className="dev-panel">
-        <div className="dev-panel-header">
-          <FlaskConical size={16} />
-          <span>Ejemplos de prueba (sin backend)</span>
-        </div>
-        <div className="dev-panel-buttons">
-          {EJEMPLOS_PRUEBA.map((ej) => (
-            <button
-              key={ej.data.id}
-              type="button"
-              className="dev-btn"
-              onClick={() => cargarTitularManual(ej.data)}
-              title={ej.descripcion}
-            >
-              <span className="dev-btn-label">{ej.label}</span>
-              <span className="dev-btn-desc" style={{ color: ej.color }}>{ej.descripcion}</span>
-            </button>
-          ))}
-        </div>
-      </div>
 
       <div className="emitir-header">
         <div>
@@ -252,7 +162,6 @@ export const EmitirLicencia = () => {
               {CLASES.map(({ id, label }) => {
                 const bloqueada = esBloqueada(id);
                 const seleccionada = clasesSeleccionadas.has(id);
-                const tieneError = !!claseErrors[id];
                 return (
                   <div
                     key={id}
@@ -264,7 +173,6 @@ export const EmitirLicencia = () => {
                       'clase-card',
                       seleccionada ? 'selected' : '',
                       bloqueada ? 'bloqueada' : '',
-                      tieneError ? 'con-error' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -275,40 +183,24 @@ export const EmitirLicencia = () => {
                         toggleClase(id);
                       }
                     }}
-                    title={
-                      bloqueada
-                        ? 'No compatible con clases profesionales (C, D, E)'
-                        : label
-                    }
+                    title={bloqueada ? 'Clase no habilitada para este titular' : label}
                   >
                     <div className="clase-card-id">{id}</div>
-                    <div className="clase-card-label">{label}</div>
                     {bloqueada && <div className="clase-card-bloq">✕</div>}
                   </div>
                 );
               })}
             </div>
 
-            {allErrors.length > 0 && (
-              <div className="clase-alertas">
-                {allErrors.map(([clase, msg]) => (
-                  <div key={clase} className="clase-alerta-item error">
-                    <AlertCircle size={14} style={{ flexShrink: 0 }} />
-                    <span>{msg}</span>
-                  </div>
+            {Array.from(clasesSeleccionadas).length > 0 && (
+              <ul className="clases-seleccionadas-lista">
+                {CLASES.filter(({ id }) => clasesSeleccionadas.has(id)).map(({ id, label }) => (
+                  <li key={id}>
+                    <span className="clase-lista-letra">{id}</span>
+                    <span className="clase-lista-desc">{label}</span>
+                  </li>
                 ))}
-              </div>
-            )}
-
-            {allWarnings.length > 0 && (
-              <div className="clase-alertas">
-                {allWarnings.map(([clase, msg]) => (
-                  <div key={clase} className="clase-alerta-item warning">
-                    <Info size={14} style={{ flexShrink: 0 }} />
-                    <span>{msg}</span>
-                  </div>
-                ))}
-              </div>
+              </ul>
             )}
 
             {hayProfesional && (
@@ -464,6 +356,115 @@ export const EmitirLicencia = () => {
           )}
         </div>
       </form>
+
+      {showSuccessModal && emittedData && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white', borderRadius: '12px', padding: '2rem',
+            maxWidth: '480px', width: '90%', textAlign: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+          }}>
+            <div style={{
+              width: '64px', height: '64px', borderRadius: '50%',
+              backgroundColor: '#DCFCE7', display: 'flex', alignItems: 'center',
+              justifyContent: 'center', margin: '0 auto 1rem'
+            }}>
+              <Check size={32} style={{ color: '#16A34A' }} />
+            </div>
+
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.5rem' }}>
+              ¡Licencia Emitida Exitosamente!
+            </h2>
+            <p style={{ color: '#64748B', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+              Se ha registrado la licencia en el sistema.
+            </p>
+
+            <div style={{
+              backgroundColor: '#F8FAFC', borderRadius: '8px', padding: '1rem',
+              marginBottom: '1.5rem', textAlign: 'left'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span style={{ color: '#64748B', fontSize: '0.85rem' }}>Titular:</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                  {emittedData.licencia.titular?.nombre} {emittedData.licencia.titular?.apellido}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span style={{ color: '#64748B', fontSize: '0.85rem' }}>Documento:</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                  {emittedData.licencia.titular?.numeroDocumento}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span style={{ color: '#64748B', fontSize: '0.85rem' }}>Clase(s):</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                  {emittedData.licencia.categoria?.join(', ') || 'N/A'}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: '#64748B', fontSize: '0.85rem' }}>Vigente hasta:</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                  {emittedData.licencia.fechaVencimiento}
+                </span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem' }}>
+              <button
+                type="button"
+                disabled={!emittedData.licenciaUrl}
+                onClick={() => window.open(emittedData.licenciaUrl, '_blank')}
+                style={{
+                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  gap: '0.5rem', padding: '0.75rem', borderRadius: '8px', border: 'none',
+                  backgroundColor: emittedData.licenciaUrl ? '#F97316' : '#E2E8F0',
+                  color: emittedData.licenciaUrl ? 'white' : '#94A3B8',
+                  cursor: emittedData.licenciaUrl ? 'pointer' : 'not-allowed',
+                  fontWeight: 600, fontSize: '0.85rem'
+                }}
+              >
+                <Printer size={16} />
+                Imprimir Licencia
+              </button>
+
+              <button
+                type="button"
+                disabled={!emittedData.comprobanteUrl}
+                onClick={() => window.open(emittedData.comprobanteUrl, '_blank')}
+                style={{
+                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  gap: '0.5rem', padding: '0.75rem', borderRadius: '8px', border: '1px solid #E2E8F0',
+                  backgroundColor: emittedData.comprobanteUrl ? 'white' : '#F8FAFC',
+                  color: emittedData.comprobanteUrl ? '#0F172A' : '#94A3B8',
+                  cursor: emittedData.comprobanteUrl ? 'pointer' : 'not-allowed',
+                  fontWeight: 600, fontSize: '0.85rem'
+                }}
+              >
+                <FileText size={16} />
+                Ver Ticket
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowSuccessModal(false);
+                setEmittedData(null);
+                reset();
+              }}
+              style={{
+                width: '100%', padding: '0.75rem', borderRadius: '8px',
+                border: '1px solid #E2E8F0', backgroundColor: 'white',
+                color: '#64748B', cursor: 'pointer', fontSize: '0.9rem'
+              }}
+            >
+              Emitir Nueva Licencia
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
