@@ -4,7 +4,6 @@ import java.time.LocalDate;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -14,7 +13,6 @@ import com.metodosagiles.licencias_conducir.model.Usuario;
 import com.metodosagiles.licencias_conducir.repository.UsuarioRepository;
 
 @Component
-@Order(1)
 public class UsuarioDataInitializer implements ApplicationRunner {
 
     private final UsuarioRepository usuarioRepository;
@@ -27,27 +25,33 @@ public class UsuarioDataInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        crearUsuarioSiNoExiste("12345678", "Admin", "Sistema",
-                LocalDate.of(1990, 1, 1), RolUsuario.ADMIN, "admin123");
-
-        crearUsuarioSiNoExiste("87654321", "Inspector", "Prueba",
-                LocalDate.of(1985, 6, 15), RolUsuario.INSPECTOR, "inspector123");
+        initializeAdminUser();
     }
 
-    private void crearUsuarioSiNoExiste(String numeroDocumento, String nombre, String apellido,
-            LocalDate fechaNacimiento, RolUsuario rol, String password) {
-        if (usuarioRepository.findByNumeroDocumento(numeroDocumento).isPresent()) {
+    private void initializeAdminUser() {
+        String numeroDocumentoAdmin = "12345678";
+        
+        // Verificar si el usuario ADMIN ya existe
+        if (usuarioRepository.findByNumeroDocumento(numeroDocumentoAdmin).isPresent()) {
+            System.out.println("Usuario ADMIN ya existe en la base de datos");
             return;
         }
-        Usuario usuario = new Usuario(
+
+        // Crear usuario ADMIN por defecto
+        Usuario adminUser = new Usuario(
                 TipoDocumento.DNI,
-                numeroDocumento,
-                apellido,
-                nombre,
-                fechaNacimiento,
-                rol,
-                passwordEncoder.encode(password));
-        usuarioRepository.save(usuario);
-        System.out.println("✓ Usuario " + rol + " creado: " + numeroDocumento + " / " + password);
+                numeroDocumentoAdmin,
+                "admin",
+                "admin",
+                LocalDate.of(2004, 5, 20),
+                RolUsuario.ADMIN,
+                passwordEncoder.encode("admin123")
+        );
+
+        usuarioRepository.save(adminUser);
+        System.out.println("✓ Usuario ADMIN creado exitosamente");
+        System.out.println("  - Número de documento: 12345678");
+        System.out.println("  - Contraseña: admin123");
+        System.out.println("  - Rol: ADMIN");
     }
 }

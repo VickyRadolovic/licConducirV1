@@ -9,6 +9,10 @@ import com.metodosagiles.licencias_conducir.exception.DuplicateDocumentException
 import com.metodosagiles.licencias_conducir.model.Titular;
 import com.metodosagiles.licencias_conducir.repository.TitularRepository;
 
+import jakarta.persistence.EntityNotFoundException;
+
+import java.util.Optional;
+
 @Service
 public class TitularServiceImpl implements ITitularService {
 
@@ -40,5 +44,12 @@ public class TitularServiceImpl implements ITitularService {
     @Override
     public boolean existsByTipoDocumentoAndNumeroDocumento(String tipoDocumento, String numeroDocumento) {
         return titularRepository.findByTipoDocumentoAndNumeroDocumento(tipoDocumento, numeroDocumento).isPresent();
+    }
+    
+    @Override
+    public Titular findByTipoDocumentoAndNumeroDocumento(String tipoDocumento, String numeroDocumento) {
+        return titularRepository.findByTipoDocumentoAndNumeroDocumento(tipoDocumento, numeroDocumento).orElseThrow(
+                () -> new EntityNotFoundException("No existe el titular con " + tipoDocumento + ":" + numeroDocumento)
+        );
     }
 }
