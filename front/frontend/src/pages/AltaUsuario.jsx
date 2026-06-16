@@ -141,7 +141,7 @@ export const AltaUsuario = () => {
               </li>
               <li>
                 <Check size={14} style={{ color: '#F97316' }} />
-                <span><strong>Operador:</strong> Emisión de licencias y gestión de titulares.</span>
+                <span><strong>Inspector:</strong> Emisión de licencias y gestión de titulares.</span>
               </li>
             </ul>
           </div>
@@ -221,7 +221,7 @@ export const AltaUsuario = () => {
                 error={errors.rol}
                 options={[
                   { value: "ADMIN", label: "Administrador" },
-                  { value: "OPERADOR", label: "Operador" },
+                  { value: "INSPECTOR", label: "Inspector" },
                 ]}
               />
               <Input

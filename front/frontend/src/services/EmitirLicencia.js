@@ -35,7 +35,8 @@ export const buscarTitularPorDni = async (dni, tipoDocumento = 'DNI') => {
 
   const data = await response.json().catch(() => null);
 
-  if (!response.ok) {
+  // El backend devuelve 302 (FOUND) en caso de éxito en lugar de 200
+  if (!response.ok && response.status !== 302) {
     throw new Error(data?.message || 'Error al buscar el titular.');
   }
 
